@@ -113,10 +113,26 @@ local screen isn't sent to the caller; only what it writes to COM1 is.
 
 ### Things to know
 
+- **Paths in a door's own config must be DOS paths.** Inside DOSEMU2 the
+  door's folder is a DOS drive (usually `G:`), so a door's setup program
+  needs `G:\NODE1\DOOR.SYS`, not `/opt/openbbs/...`.
+- **Check that the door's installer finished.** Some installers unzip
+  their screens with PKUNZIP and quietly skip it under DOSEMU2. A door with
+  no screens shows a blank screen. Look for leftover `.ZIP` files in the
+  door's subfolders and unzip them on Linux with `unzip`.
+- **Exit codes:** some doors (Exitilus, for one) always exit with code 1,
+  so the log says "door finished with an error" after a normal game.
+
 - **Wide windows**: classic doors draw for 80 columns and rely on the
   terminal wrapping there. OpenBBS wraps CP437 door output at column 80 so
   the art lines up in any window size. Set `columns` in doors.toml to
   change the width, or `columns = 0` to turn this off.
+
+- **One caller at a time**: many old DOS doors (Trade Wars 2002 v1.x, for
+  one) keep a single set of data files and can corrupt them if two callers
+  play at once. Add `single_caller = true` to the door in doors.toml. While
+  someone is playing, the Door Games list marks it "(in use)", and anyone
+  else who picks it is told who has it and to try again later.
 
 - **Give DOSEMU2 KVM access** with `sudo usermod -aG kvm openbbs`, then
   restart the service. Without it DOSEMU2 emulates the CPU, which is much
